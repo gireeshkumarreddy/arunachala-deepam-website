@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0910">
+<title>Arunachala — The Endless Flame</title>
+<meta name="description" content="A film in five chapters: the night the flame is lit on the holy mountain of Arunachala.">
+<meta property="og:title" content="Arunachala — The Endless Flame">
+<meta property="og:description" content="A film in five chapters: the night the flame is lit on the holy mountain.">
+<meta property="og:image" content="https://arunachala-deepam.vercel.app/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://arunachala-deepam.vercel.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arunachala — The Endless Flame">
+<meta name="twitter:image" content="https://arunachala-deepam.vercel.app/media/og.jpg">
+<meta name="robots" content="noindex">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Hind+Madurai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/poster.jpg">
+<style>
+:root{--night:#0a0910;--ivory:#f6ecd9;--dim:rgba(246,236,217,.66);--gold:#eab35a;--gold2:#ffd892;--line:rgba(246,236,217,.18);--px:56px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--night);color:var(--ivory);font-family:'Hind Madurai',sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+#film,#poster,#rest{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+#poster{transition:opacity .8s;pointer-events:none}
+#rest{opacity:0;transition:opacity 1.2s ease-in-out;pointer-events:none}
+body.rest #rest{opacity:1}
+body.playing #poster{opacity:0;pointer-events:none}
+.shade{position:fixed;inset:0;pointer-events:none;transition:opacity .6s}
+.shade.top{background:linear-gradient(180deg,rgba(6,5,10,.62) 0,rgba(6,5,10,0) 18%)}
+.shade.left{background:linear-gradient(90deg,rgba(6,5,10,.8) 0,rgba(6,5,10,.62) 30%,rgba(6,5,10,.22) 48%,rgba(6,5,10,0) 62%);opacity:0}
+body.copy-on .shade.left{opacity:1}
+.shade.bottom{background:linear-gradient(0deg,rgba(6,5,10,.55) 0,rgba(6,5,10,0) 22%)}
+.shade.lift{display:none}
+header{position:fixed;left:0;right:0;top:0;height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--px);z-index:5;transition:opacity .6s}
+.mark{display:flex;flex-direction:column;gap:2px;text-align:left}
+.mark b{font:400 25px/1 'Marcellus SC',serif;letter-spacing:.32em;color:var(--ivory)}
+.mark i{font:400 12.5px/1 'Hind Madurai',sans-serif;font-style:normal;letter-spacing:.16em;color:var(--gold)}
+nav{display:flex;gap:40px;position:absolute;left:50%;transform:translateX(-50%)}
+nav button{font:500 13px/1 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;color:var(--dim);padding:8px 0;position:relative;transition:color .3s}
+nav button:hover,nav button.on{color:var(--ivory)}
+nav button:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .4s}
+nav button.on:after{transform:scaleX(1)}
+.right{display:flex;align-items:center;gap:22px}
+.snd{display:flex;align-items:center;gap:10px;font:500 12px/1 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;color:var(--dim);padding:8px 0}
+.snd:hover{color:var(--ivory)}
+.bars{display:flex;gap:3px;align-items:flex-end;height:14px}
+.bars i{width:2px;height:3px;background:var(--gold);display:block;transition:height .3s}
+body.sound .bars i{animation:eq 1s ease-in-out infinite alternate}
+.bars i:nth-child(2){animation-delay:-.35s!important}.bars i:nth-child(3){animation-delay:-.7s!important}.bars i:nth-child(4){animation-delay:-.15s!important}
+@keyframes eq{0%{height:3px}100%{height:14px}}
+.pill{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 22px;border-radius:44px;border:1px solid rgba(234,179,90,.65);font:500 12.5px/1 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;color:var(--ivory);background:rgba(10,9,16,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .3s,border-color .3s}
+.pill:hover{background:rgba(234,179,90,.16);border-color:var(--gold)}
+.dot{width:7px;height:10px;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3cf,#ffb648 55%,#e2681e);box-shadow:0 0 10px #ffb648;display:inline-block}
+.menu{display:none}
+.copy{position:fixed;left:var(--px);bottom:150px;width:min(470px,36vw);z-index:4;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.copy.on{opacity:1;transform:none;pointer-events:auto}
+.kick{display:flex;align-items:center;gap:14px;font:500 12.5px/1 'Hind Madurai';letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.kick:before{content:'';width:34px;height:1px;background:var(--gold)}
+h1{font:400 76px/.98 'Marcellus SC',serif;letter-spacing:.015em;margin:22px 0 20px;color:var(--ivory);text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.copy p{font:300 18px/1.6 'Hind Madurai';color:rgba(246,236,217,.84);max-width:400px}
+.cta{display:flex;align-items:center;gap:26px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 28px;border-radius:54px;background:var(--gold);color:#1a1208;font:600 13px/1 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;transition:background .3s,transform .3s}
+.btn:hover{background:var(--gold2)}
+.btn svg{width:12px;height:12px}
+.ghost{font:500 13px/1 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;color:var(--ivory);border-bottom:1px solid var(--gold);padding-bottom:6px}
+.chap{position:fixed;left:var(--px);bottom:62px;display:flex;align-items:baseline;gap:16px;z-index:4;transition:opacity .5s}
+.chap b{font:500 13px/1 'Hind Madurai';letter-spacing:.2em;color:var(--gold)}
+.chap span{font:400 15px/1 'Marcellus SC';letter-spacing:.2em;color:var(--ivory)}
+.rail{position:fixed;left:var(--px);right:var(--px);bottom:24px;height:22px;display:flex;gap:6px;z-index:4;align-items:center}
+.rail button{flex:1;height:22px;position:relative;display:block}
+.rail button:before{content:'';position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line);transition:background .3s}
+.rail button:hover:before{background:rgba(246,236,217,.34)}
+.rail button u{position:absolute;left:0;top:10px;height:2px;width:0;background:var(--gold)}
+.time{position:fixed;right:var(--px);bottom:56px;font:500 12px/1 'Hind Madurai';letter-spacing:.2em;color:var(--dim);z-index:4;font-variant-numeric:tabular-nums;display:flex;gap:18px;align-items:center}
+.time button{font:500 12px/1 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.time button:hover{color:var(--ivory)}
+body:not(.started) .chap,body:not(.started) .rail,body:not(.started) .time,body:not(.started) header{opacity:0;pointer-events:none}
+.loader{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20vh 0 21vh;padding:20svh 0 21svh;background:radial-gradient(ellipse 34% 38% at 50% 50%,rgba(10,9,16,.2),rgba(10,9,16,.9) 100%);z-index:8;transition:opacity 1s}
+body.started .loader{opacity:0;pointer-events:none}
+.loader .lt{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+.loader b{font:400 44px/1 'Marcellus SC';letter-spacing:.42em;margin-right:-.42em}
+.loader i{font:400 15px/1 'Hind Madurai';font-style:normal;letter-spacing:.2em;color:var(--gold)}
+.loader .enter{display:flex;gap:36px;align-items:center;transition:opacity .6s}
+.loader .enter .ghost{color:var(--dim);border-color:var(--line)}
+.loader .enter .ghost:hover{color:var(--ivory)}
+.loader.wait .enter{opacity:.35;pointer-events:none}
+.loader small{position:absolute;bottom:48px;font:500 11.5px/1 'Hind Madurai';letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.loader .bar{position:absolute;bottom:34px;left:50%;width:120px;margin-left:-60px;height:1px;background:var(--line);overflow:hidden}
+.loader .bar u{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.sheet{position:fixed;inset:0;background:rgba(8,7,12,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:6;display:grid;grid-template-columns:1.25fr 1fr;padding:150px var(--px) 70px;gap:70px;opacity:0;pointer-events:none;transition:opacity .45s;overflow:auto}
+body.menu-open .sheet{opacity:1;pointer-events:auto}
+body.menu-open header{z-index:7}
+body.menu-open .chap,body.menu-open .rail,body.menu-open .time,body.menu-open .copy{opacity:0;pointer-events:none}
+.sheet ol{list-style:none;display:flex;flex-direction:column;gap:6px}
+.sheet li button{width:100%;display:grid;grid-template-columns:62px 128px 1fr;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid var(--line);text-align:left}
+.sheet li em{font:500 14px/1 'Hind Madurai';font-style:normal;letter-spacing:.16em;color:var(--gold)}
+.sheet li img{width:128px;height:72px;object-fit:cover;border-radius:3px;transition:transform .5s}
+.sheet li span{font:400 34px/1 'Marcellus SC';letter-spacing:.02em;transition:color .3s}
+.sheet li button:hover span,.sheet li.on span{color:var(--gold2)}
+.sheet li button:hover img{transform:scale(1.04)}
+.sheet aside{display:flex;flex-direction:column;justify-content:flex-end;gap:30px;padding-bottom:16px}
+.sheet aside h4{font:500 12px/1 'Hind Madurai';letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.sheet aside p{font:300 17px/1.6 'Hind Madurai';color:rgba(246,236,217,.82)}
+.sheet .x{position:fixed;right:var(--px);top:26px;height:44px;padding:0 22px;border-radius:44px;border:1px solid rgba(234,179,90,.65);font:500 12.5px/1 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;display:none}
+body.menu-open .sheet .x{display:inline-flex;align-items:center;top:118px}
+.hold{display:flex;align-items:center;gap:22px;margin-top:34px;user-select:none;-webkit-user-select:none;touch-action:none}
+.ring{width:96px;height:96px;position:relative;display:grid;place-items:center;flex:none;border-radius:50%}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .flame{width:18px;height:28px;border-radius:50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff6dc 0,#ffd27a 30%,#ff9a2e 62%,#d44f12 100%);box-shadow:0 0 22px 6px rgba(255,170,60,.55),0 0 60px 14px rgba(255,140,40,.25);transform-origin:50% 90%;animation:flick 1.6s ease-in-out infinite alternate;opacity:.35;transition:opacity .4s,transform .4s}
+.hold.holding .flame,.hold.lit .flame{opacity:1}
+.hold.lit .flame{transform:scale(1.35)}
+@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.94,1.06) rotate(1.5deg)}100%{transform:scale(1.03,.97) rotate(-1deg)}}
+.hold p{font:500 13px/1.5 'Hind Madurai';letter-spacing:.2em;text-transform:uppercase;color:var(--ivory)}
+.hold p small{display:block;font:300 15px/1.5 'Hind Madurai';letter-spacing:0;text-transform:none;color:var(--dim)}
+.count{margin-top:30px;font:400 15px/1 'Marcellus SC';letter-spacing:.16em;color:var(--gold);font-variant-numeric:tabular-nums}
+.again{margin-top:26px;display:inline-block}
+.sparks{position:fixed;inset:0;pointer-events:none;z-index:4}
+.pp{position:fixed;inset:96px 0 110px;z-index:3}
+@media (max-width:760px){
+  :root{--px:20px}
+  header{height:78px}
+  nav,.snd,.right .pill{display:none}
+  .mark b{font-size:19px;letter-spacing:.28em}
+  .mark i{font-size:11px}
+  .menu{display:inline-flex;height:42px;padding:0 20px;border-radius:42px;border:1px solid rgba(234,179,90,.7);background:rgba(10,9,16,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;gap:10px;font:600 12.5px/1 'Hind Madurai';letter-spacing:.22em;color:var(--ivory)}
+  .menu i{display:flex;flex-direction:column;gap:4px}.menu i u{width:16px;height:1.5px;background:var(--gold);display:block}
+  .shade.left{display:none}
+  .shade.bottom{background:linear-gradient(0deg,rgba(6,5,10,.88) 0,rgba(6,5,10,.55) 30%,rgba(6,5,10,0) 52%)}
+  .shade.lift{display:block;opacity:0;background:linear-gradient(0deg,rgba(6,5,10,.9) 0,rgba(6,5,10,.74) 42%,rgba(6,5,10,0) 72%)}
+  body.end-on .shade.lift{opacity:1}
+  .copy{left:20px;right:20px;width:auto;bottom:96px}
+  h1{font-size:46px;margin:16px 0 14px}
+  .copy p{display:none}.copy .hold p{display:block}
+  .kick .wide,.copy .cta .ghost{display:none}
+  .cta{margin-top:24px}
+  .btn{height:50px;padding:0 24px}
+  .chap{bottom:52px}.chap b,.chap span{font-size:12.5px}
+  .rail{bottom:18px}
+  .time{bottom:52px}.time .t{display:none}
+  .hold{margin-top:22px}.ring{width:84px;height:84px}
+  .count{margin-top:20px;font-size:13px}
+  body.full .chap,body.copy-on .chap{opacity:0}
+  .loader b{font-size:30px}
+  .loader .enter{flex-direction:column;gap:22px}
+  .sheet{grid-template-columns:1fr;padding:100px 20px 40px;gap:36px;align-content:start}
+  .sheet li button{grid-template-columns:34px 96px 1fr;gap:14px;padding:10px 0}
+  .sheet li img{width:96px;height:54px}
+  .sheet li span{font-size:21px}
+  .sheet aside{justify-content:flex-start;gap:22px}
+  .sheet aside p{font-size:15px}
+  body.menu-open header{background:linear-gradient(180deg,rgba(8,7,12,.97) 0,rgba(8,7,12,.97) 78%,rgba(8,7,12,0) 100%)}   
+  body.menu-open .menu i{display:none}
+  body.menu-open .sheet .x{display:none}
+}
+@media (max-height:520px) and (max-width:1000px){
+  header{height:64px}.copy{bottom:70px}h1{font-size:38px;margin:10px 0}.copy p{display:none}.copy .hold p{display:block}.cta{margin-top:14px}
+  .chap{bottom:44px}.rail{bottom:12px}.time{bottom:44px}
+}
+@media (prefers-reduced-motion:reduce){.bars i{animation:none!important}.ring .flame{animation:none}}
+</style>
+</head>
+<body>
+<video id="film" playsinline webkit-playsinline preload="auto" muted></video>
+<img id="rest" alt="">
+<img id="poster" src="media/poster.jpg" alt="">
+<div class="shade top"></div><div class="shade left"></div><div class="shade bottom"></div><div class="shade lift"></div>
+<canvas class="sparks" id="sparks"></canvas>
+<div class="pp" id="pp" aria-hidden="true"></div>
+<header>
+  <button class="mark" id="home" aria-label="Arunachala, back to the start"><b>Arunachala</b><i>அருணாசலம்</i></button>
+  <nav>
+    <button data-go="film">The Film</button>
+    <button data-go="legend">The Legend</button>
+    <button data-go="deepam">The Deepam</button>
+    <button data-go="visit">Visit</button>
+  </nav>
+  <div class="right">
+    <button class="snd" id="snd" aria-pressed="false"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="sndl">Sound off</span></button>
+    <button class="pill" id="lampbtn"><span class="dot"></span>Light a lamp</button>
+    <button class="menu" id="menubtn" aria-label="Open menu" aria-expanded="false"><i><u></u><u></u></i><span id="menul">MENU</span></button>
+  </div>
+</header>
+<div class="copy" id="open">
+  <div class="kick"><span>Karthigai Deepam<span class="wide"> · Tiruvannamalai</span></span></div>
+  <h1>The Endless<br>Flame</h1>
+  <p>Once, a flame rose that no one could find the end of. It became a mountain. Every year, on the full moon of Karthigai, it is lit again.</p>
+  <div class="cta"><button class="btn" id="watch"><svg viewBox="0 0 12 12"><path d="M2.5 1.5v9l8-4.5z" fill="currentColor"/></svg>Watch the legend</button><button class="ghost" data-go="visit">Plan your darshan</button></div>
+</div>
+<div class="copy" id="end">
+  <div class="kick">Arohara</div>
+  <h1>Light<br>a lamp</h1>
+  <p>Press and hold. Your flame joins the million below the mountain, and stays lit until the Deepam ends.</p>
+  <div class="hold" id="hold" role="button" tabindex="0" aria-label="Press and hold to light a lamp">
+    <div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="45" fill="none" stroke="rgba(246,236,217,.18)" stroke-width="2"/><circle id="arc" cx="48" cy="48" r="45" fill="none" stroke="#eab35a" stroke-width="2.5" stroke-dasharray="282.7" stroke-dashoffset="282.7" stroke-linecap="round"/></svg><span class="flame"></span></div>
+    <p id="holdt">Hold to light<small id="holds">Press and keep holding</small></p>
+  </div>
+  <div class="count" id="count">1,08,214 lamps lit tonight</div>
+  <button class="ghost again" id="again">Watch again</button>
+</div>
+<div class="chap" id="chap"><b>01</b><span>The Lamp</span></div>
+<div class="time"><span class="t" id="time">0:00 / 0:53</span><button id="ppb">Pause</button></div>
+<div class="rail" id="rail"></div>
+<div class="sheet" id="sheet" aria-hidden="true">
+  <button class="x" id="close">Close</button>
+  <ol id="chapters"></ol>
+  <aside>
+    <div><h4>The Deepam</h4><p>Lit at dusk on the summit on the full moon of Karthigai, as the temple lamps are carried out below. Seen for miles across the plain.</p></div>
+    <div id="visit"><h4>Visit</h4><p>Annamalaiyar Temple, Tiruvannamalai, Tamil Nadu. The 14 km path around the mountain is walked barefoot.</p></div>
+    <div class="cta" style="margin-top:6px"><button class="btn" data-go="lamp"><span class="dot" style="background:#1a1208;box-shadow:none"></span>Light a lamp</button><button class="ghost" id="sheetsnd">Sound on</button></div>
+  </aside>
+</div>
+<div class="loader wait" id="loader">
+  <div class="lt"><b>Arunachala</b><i>அருணாசலம்</i></div>
+  <div class="enter"><button class="btn" id="enter1"><svg viewBox="0 0 12 12"><path d="M2.5 1.5v9l8-4.5z" fill="currentColor"/></svg>Enter with sound</button><button class="ghost" id="enter0">Enter in silence</button></div>
+  <small>A film in five chapters · 0:53</small>
+  <div class="bar"><u id="lbar"></u></div>
+</div>
+<script>
+const DUR = 53;
+const CH = [
+  ["01", "The Lamp", 0, "th-01"],
+  ["02", "The Mountain", 9.5, "th-02"],
+  ["03", "The Pillar Without End", 16.4, "th-03"],
+  ["04", "Annamalai", 22.6, "th-04"],
+  ["05", "Arohara", 40, "th-05"]
+];
+const OPEN = [1.2, 8.6];
+const END_UI = 49.6;
+const REST = 51.55;
+const FULL = [[37.6, 40], [42.2, 44.2]];
+const GO = { film: 0, legend: 16.4, deepam: 44.2, lamp: END_UI };
+const FOCUS = [
+  [0, 50],
+  [3.2, 56],
+  [4, 70],
+  [5, 60],
+  [6.5, 52],
+  [9.5, 56],
+  [12.8, 50],
+  [14.8, 52],
+  [16.4, 60],
+  [16.4, 50],
+  [19.4, 50],
+  [21.5, 46],
+  [22.6, 50],
+  [37.6, 50],
+  [39.4, 38],
+  [40, 38],
+  [40, 50],
+  [42.2, 50],
+  [42.2, 66],
+  [44.2, 66],
+  [44.2, 50],
+  [53, 50]
+];
+const $ = (s) => document.querySelector(s), B = document.body, V = $("#film");
+const fmt = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+const dpx = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(devicePixelRatio || 1, 3);
+const hevc = V.canPlayType('video/mp4; codecs="hvc1.1.6.L153.B0"') !== "";
+const small = Math.min(innerWidth, innerHeight) < 600;
+let src = hevc ? dpx > 2700 && !small ? "media/film-2160-hevc.mp4" : "media/film-1440-hevc.mp4" : "media/film-1080.mp4";
+const conn = navigator.connection;
+if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) src = "media/film-1080.mp4";
+V.src = src;
+V.load();
+const L = $("#loader");
+let ready = false;
+const t0 = performance.now();
+function buffered() {
+  try {
+    return V.buffered.length ? V.buffered.end(V.buffered.length - 1) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+function checkReady() {
+  const b = buffered(), need = Math.min(10, DUR);
+  $("#lbar").style.width = Math.min(100, b / need * 100) + "%";
+  if (!ready && (b >= need || V.readyState >= 4 || performance.now() - t0 > 9e3)) {
+    ready = true;
+    L.classList.remove("wait");
+    $("#lbar").style.width = "100%";
+  }
+  if (!ready) setTimeout(checkReady, 200);
+}
+V.addEventListener("loadedmetadata", checkReady);
+V.addEventListener("progress", checkReady);
+setTimeout(checkReady, 300);
+V.play().then(() => {
+  if (!B.classList.contains("started")) {
+    V.pause();
+    V.currentTime = 0;
+  }
+}).catch(() => {
+});
+function setSound(on) {
+  V.muted = !on;
+  B.classList.toggle("sound", on);
+  $("#snd").setAttribute("aria-pressed", on);
+  $("#sndl").textContent = on ? "Sound on" : "Sound off";
+  $("#sheetsnd").textContent = on ? "Sound off" : "Sound on";
+}
+function start(sound) {
+  B.classList.add("started");
+  setSound(sound);
+  V.currentTime = 0;
+  V.play().catch(() => {
+    setSound(false);
+    V.play().catch(() => {
+    });
+  });
+}
+$("#enter1").onclick = () => start(true);
+$("#enter0").onclick = () => start(false);
+$("#snd").onclick = () => setSound(V.muted);
+$("#sheetsnd").onclick = () => setSound(V.muted);
+V.addEventListener("playing", () => {
+  if (B.classList.contains("started")) {
+    B.classList.add("playing");
+    if (!$("#rest").src) $("#rest").src = "media/rest.jpg";
+  }
+});
+function seek(t, play = true) {
+  closeMenu();
+  V.currentTime = Math.min(t, DUR - 0.05);
+  if (play) V.play().catch(() => {
+  });
+  tick(true);
+}
+document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
+  const g = b.dataset.go;
+  if (g === "visit") return openMenu(true);
+  seek(GO[g], g !== "lamp" || true);
+});
+$("#lampbtn").onclick = () => seek(END_UI);
+$("#home").onclick = () => seek(0);
+$("#watch").onclick = () => {
+  setSound(true);
+  seek(CH[0][2] + 8.7);
+};
+$("#again").onclick = () => {
+  resetHold();
+  seek(0);
+};
+$("#ppb").onclick = () => V.paused ? V.play() : V.pause();
+$("#pp").onclick = () => V.paused ? V.play() : V.pause();
+V.addEventListener("play", () => $("#ppb").textContent = "Pause");
+V.addEventListener("pause", () => $("#ppb").textContent = V.ended ? "Replay" : "Play");
+V.addEventListener("ended", () => {
+  $("#ppb").textContent = "Replay";
+});
+$("#ppb").addEventListener("click", () => {
+  if (V.ended) seek(0);
+});
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeMenu();
+  if (e.key === " " && B.classList.contains("started") && document.activeElement === document.body) {
+    e.preventDefault();
+    V.paused ? V.play() : V.pause();
+  }
+});
+const rail = $("#rail");
+CH.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", "Chapter " + c[0] + ": " + c[1]);
+  b.innerHTML = "<u></u>";
+  b.onclick = () => seek(c[2]);
+  rail.appendChild(b);
+});
+$("#chapters").innerHTML = CH.map((c, i) => `<li data-i="${i}"><button data-t="${c[2]}" aria-label="Chapter ${c[0]}: ${c[1]}"><em>${c[0]}</em><img src="media/${c[3]}.jpg" alt="" loading="lazy"><span>${c[1]}</span></button></li>`).join("");
+document.querySelectorAll("#chapters button").forEach((b) => b.onclick = () => seek(+b.dataset.t));
+function menuLabel(open) {
+  $("#menul").textContent = open ? "CLOSE" : "MENU";
+  $("#menubtn").setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  $("#menubtn").setAttribute("aria-expanded", open);
+}
+function openMenu(visit) {
+  B.classList.add("menu-open");
+  menuLabel(true);
+  $("#sheet").setAttribute("aria-hidden", "false");
+  if (visit) $("#visit").scrollIntoView({ block: "nearest" });
+}
+function closeMenu() {
+  B.classList.remove("menu-open");
+  menuLabel(false);
+  $("#sheet").setAttribute("aria-hidden", "true");
+}
+$("#menubtn").onclick = () => B.classList.contains("menu-open") ? closeMenu() : openMenu(false);
+$("#close").onclick = closeMenu;
+$("#sheet").addEventListener("click", (e) => {
+  if (e.target.id === "sheet") closeMenu();
+});
+const navBtns = [...document.querySelectorAll("nav button")];
+let lastCh = -1, lastFx = null;
+function focusAt(t) {
+  for (let i = 1; i < FOCUS.length; i++) {
+    const [ta, xa] = FOCUS[i - 1], [tb, xb] = FOCUS[i];
+    if (t <= tb) return tb === ta ? xb : xa + (xb - xa) * ((t - ta) / (tb - ta));
+  }
+  return 50;
+}
+function tick(force) {
+  const t = V.currentTime || 0;
+  let ci = 0;
+  CH.forEach((c, i) => {
+    if (t >= c[2]) ci = i;
+  });
+  if (ci !== lastCh || force) {
+    lastCh = ci;
+    $("#chap").innerHTML = `<b>${CH[ci][0]}</b><span>${CH[ci][1]}</span>`;
+    const on = ci <= 1 ? "The Film" : ci <= 3 ? "The Legend" : "The Deepam";
+    navBtns.forEach((b) => b.classList.toggle("on", b.textContent === on));
+    document.querySelectorAll("#chapters li").forEach((li, i) => li.classList.toggle("on", i === ci));
+  }
+  [...rail.children].forEach((b, i) => {
+    const a = CH[i][2], z = i + 1 < CH.length ? CH[i + 1][2] : DUR;
+    b.firstChild.style.width = Math.max(0, Math.min(1, (t - a) / (z - a))) * 100 + "%";
+  });
+  $("#time").textContent = fmt(t) + " / " + fmt(DUR);
+  const openOn = B.classList.contains("started") && t >= OPEN[0] && t < OPEN[1];
+  $("#open").classList.toggle("on", openOn);
+  const endOn = t >= END_UI;
+  $("#end").classList.toggle("on", endOn);
+  B.classList.toggle("copy-on", openOn || endOn);
+  B.classList.toggle("end-on", endOn);
+  B.classList.toggle("full", FULL.some(([a, z]) => t >= a && t < z));
+  B.classList.toggle("rest", t >= REST || V.ended);
+  if (innerWidth < innerHeight * 1.2) {
+    const fx = Math.round(focusAt(t) * 10) / 10;
+    if (fx !== lastFx) {
+      V.style.objectPosition = fx + "% 50%";
+      $("#poster").style.objectPosition = $("#rest").style.objectPosition = fx + "% 50%";
+      lastFx = fx;
+    }
+  } else if (lastFx !== null) {
+    V.style.objectPosition = $("#poster").style.objectPosition = $("#rest").style.objectPosition = "";
+    lastFx = null;
+  }
+}
+let raf = 0;
+function loop() {
+  tick(false);
+  raf = V.paused ? 0 : requestAnimationFrame(loop);
+}
+V.addEventListener("play", () => {
+  if (!raf) raf = requestAnimationFrame(loop);
+});
+V.addEventListener("seeked", () => tick(true));
+V.addEventListener("timeupdate", () => {
+  if (V.paused) tick(false);
+});
+addEventListener("resize", () => tick(true));
+const H = $("#hold"), ARC = $("#arc"), HOLD_MS = 1600;
+let base = 108214 + +(localStorage.getItem("arunachala-lit") || 0), hs = 0, hraf = 0, lit = false;
+const nf = (n) => n.toLocaleString("en-IN");
+$("#count").textContent = nf(base) + " lamps lit tonight";
+function resetHold() {
+  lit = false;
+  H.classList.remove("lit", "holding");
+  ARC.style.strokeDashoffset = 282.7;
+  $("#holdt").firstChild.textContent = "Hold to light";
+  $("#holds").textContent = "Press and keep holding";
+}
+function holdFrame() {
+  const u = Math.min(1, (performance.now() - hs) / HOLD_MS);
+  ARC.style.strokeDashoffset = 282.7 * (1 - u);
+  if (u >= 1) return lightIt();
+  hraf = requestAnimationFrame(holdFrame);
+}
+function down(e) {
+  if (lit) return;
+  e.preventDefault();
+  hs = performance.now();
+  H.classList.add("holding");
+  $("#holds").textContent = "Keep holding…";
+  hraf = requestAnimationFrame(holdFrame);
+}
+function up() {
+  if (lit) return;
+  cancelAnimationFrame(hraf);
+  H.classList.remove("holding");
+  ARC.style.transition = "stroke-dashoffset .4s";
+  ARC.style.strokeDashoffset = 282.7;
+  setTimeout(() => ARC.style.transition = "", 400);
+  $("#holds").textContent = "Press and keep holding";
+}
+function lightIt() {
+  lit = true;
+  cancelAnimationFrame(hraf);
+  H.classList.remove("holding");
+  H.classList.add("lit");
+  localStorage.setItem("arunachala-lit", String(+(localStorage.getItem("arunachala-lit") || 0) + 1));
+  base += 1;
+  $("#count").textContent = nf(base) + " lamps lit tonight";
+  $("#holdt").firstChild.textContent = "Your lamp is lit";
+  $("#holds").textContent = "Arohara. It burns with the Deepam tonight.";
+  const r = H.querySelector(".ring").getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2);
+}
+H.addEventListener("pointerdown", down);
+addEventListener("pointerup", up);
+addEventListener("pointercancel", up);
+H.addEventListener("keydown", (e) => {
+  if ((e.key === " " || e.key === "Enter") && !e.repeat) down(e);
+});
+H.addEventListener("keyup", (e) => {
+  if (e.key === " " || e.key === "Enter") up();
+});
+H.addEventListener("contextmenu", (e) => e.preventDefault());
+const cv = $("#sparks"), cx = cv.getContext("2d");
+let P = [], sraf = 0;
+function burst(x, y) {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = innerWidth * d;
+  cv.height = innerHeight * d;
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  for (let i = 0; i < 90; i++) P.push({ x, y, vx: (Math.random() - 0.5) * 3.2, vy: -1.5 - Math.random() * 4.5, l: 1, r: 0.8 + Math.random() * 2.2 });
+  if (!sraf) sraf = requestAnimationFrame(step);
+}
+function step() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  P = P.filter((p) => p.l > 0);
+  for (const p of P) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.03;
+    p.vx *= 0.99;
+    p.l -= 0.012;
+    cx.globalAlpha = Math.max(0, p.l);
+    cx.fillStyle = p.l > 0.6 ? "#fff1c4" : "#ffb04a";
+    cx.beginPath();
+    cx.arc(p.x, p.y, p.r, 0, 7);
+    cx.fill();
+  }
+  sraf = P.length ? requestAnimationFrame(step) : (cx.clearRect(0, 0, innerWidth, innerHeight), 0);
+}
+tick(true);
+</script>
+</body>
+</html>
